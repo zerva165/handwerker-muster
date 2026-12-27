@@ -4,6 +4,7 @@ import { hundertstel, arbeitsminuten, stundenH, menge, euro, eingabe, datum, tag
 import { STATUS, wasFehlt, unterschreiben, freigeben, zurueckgeben } from './ablauf.js';
 import { arbeitszettelPdf, rechnungPdf } from './belege.js';
 import { alsText, leseKatalog, suche } from './katalog.js';
+import { ENDE, vorbei } from './testfassung.js';
 
 const app = document.getElementById('app');
 let D, unterschrift;
@@ -47,7 +48,8 @@ function seiteZettel() {
   return { titel: 'Arbeitszettel', inhalt: html`${imBrowser && html`<p class="hinweis"><b>Zum Ausprobieren:</b> Bitte keine echten Kunden eintragen. Leg die App zuerst auf den Home-Bildschirm und öffne sie danach immer dort. ${/Android/.test(navigator.userAgent) ? 'Tipp dazu im Menü des Browsers auf „App installieren“ oder „Zum Startbildschirm hinzufügen“.' : 'Tipp dazu in Safari auf das Symbol links neben der Adresse, dann „Teilen“, „Mehr anzeigen“ und „Zum Home-Bildschirm“.'}</p>`}<button class="knopf gross" data-tu="neuerZettel">Neuer Arbeitszettel</button>
     ${a.length > 0 && html`<h2>In Arbeit</h2><div class="scheine">${a.map(schein)}</div>`}
     ${b.length > 0 && html`<h2>Unterschrieben</h2><div class="scheine">${b.map(schein)}</div>`}
-    ${!liste.length && html`<p class="leer">Noch kein Zettel da. Leg den ersten an, trag Zeit, Material und Fahrt ein und lass auf dem Bildschirm unterschreiben.<br><br>Bitte nur zum Ausprobieren und ohne echte Kunden. Zwei Beispielkunden sind schon da.</p>`}` };
+    ${!liste.length && html`<p class="leer">Noch kein Zettel da. Leg den ersten an, trag Zeit, Material und Fahrt ein und lass auf dem Bildschirm unterschreiben.<br><br>Bitte nur zum Ausprobieren und ohne echte Kunden. Zwei Beispielkunden sind schon da.</p>`}
+    ${ENDE && html`<p class="neben">Testfassung bis ${datum(ENDE)}. <a class="link" href="datenschutz.html">Datenschutz</a></p>`}` };
 }
 
 const zeile = (tu, x, haupt, neben, rechts, klasse = '') => html`<li class="${klasse}"><button type="button" class="zeile" data-tu="${tu}" data-x="${x.id}"><span><b>${haupt}</b>${neben && html`<small>${neben}</small>`}</span><strong>${rechts}</strong></button></li>`;
@@ -528,11 +530,19 @@ document.addEventListener('change', async (e) => {
 });
 window.addEventListener('hashchange', () => { document.querySelectorAll('dialog[open]').forEach((d) => d.close()); zeichne(true); });
 
-try {
+// Nur beim Web-Link: neue Fassung oder Abschaltung holen, nach dem letzten Testtag sperren.
+if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('dienst.js').then((r) => ENDE && r.update()).catch(() => {});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !ENDE) return;
+  if (vorbei()) location.replace('ende.html');
+  else navigator.serviceWorker?.getRegistration().then((r) => r?.update()).catch(() => {});
+});
+
+if (vorbei()) location.replace('ende.html');
+else try {
   D = await oeffnen();
   navigator.storage?.persist?.();
   zeichne();
-  if (location.protocol.startsWith('http')) navigator.serviceWorker?.register('dienst.js').catch(console.error);
 } catch (f) {
   console.error(f);
   app.innerHTML = html`<p class="laedt">Die App kann auf diesem Gerät nichts speichern. Bitte nicht im privaten Fenster öffnen. (${f.message})</p>`.toString();

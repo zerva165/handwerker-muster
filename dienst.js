@@ -1,7 +1,7 @@
 // Läuft im Browser im Hintergrund und hält eine Kopie der App bereit, damit sie auch ohne Internet startet.
 // Version und Dateiliste trägt web-fassung.mjs ein. Beim Entwickeln bleibt beides leer, dann tut dieser Dienst nichts.
-const VERSION = '0ac8898c0168';
-const DATEIEN = ["./","stil.css","manifest.webmanifest","symbol.svg","symbol-180.png","symbol-192.png","symbol-512.png","js/ablauf.js","js/app.js","js/belege.js","js/daten.js","js/katalog.js","js/oberflaeche.js","js/pdf.js","js/rechnen.js"];
+const VERSION = '7efdef9ff2ba';
+const DATEIEN = ["./","datenschutz.html","stil.css","manifest.webmanifest","symbol.svg","symbol-180.png","symbol-192.png","symbol-512.png","ende.html","js/ablauf.js","js/app.js","js/belege.js","js/daten.js","js/ende.js","js/katalog.js","js/oberflaeche.js","js/pdf.js","js/rechnen.js","js/testfassung.js"];
 const VORSILBE = 'handwerker-muster-';
 const LAGER = VORSILBE + VERSION;
 
